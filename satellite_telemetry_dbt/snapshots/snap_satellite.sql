@@ -3,7 +3,7 @@
 
 {{
     config(
-        target_schema = '02_SILVER',
+        schema = '02_SILVER',
         unique_key = 'satellite_id',
         strategy = 'check',
         check_cols = ['satellite_type']

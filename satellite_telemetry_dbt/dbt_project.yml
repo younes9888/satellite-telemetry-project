@@ -16,10 +16,6 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
-seeds:
-  satellite_telemetry_dbt:
-    +schema: raw
-
 quoting:
   database: false
   schema: true
