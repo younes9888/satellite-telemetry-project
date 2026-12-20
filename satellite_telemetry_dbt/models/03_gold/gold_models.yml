@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: dim_satellite
+    description: "Satellite dimension containing satellite identifiers and types."
+
+    columns:
+      - name: satellite_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: satellite_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_date
+    description: "Date dimension used for telemetry time analysis."
+
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: full_date
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_satellite_telemetry
+    description: "Fact table containing satellite telemetry measurements."
+
+    columns:
+      - name: telemetry_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: satellite_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_satellite')
+                field: satellite_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key

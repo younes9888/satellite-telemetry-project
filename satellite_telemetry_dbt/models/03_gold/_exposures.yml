@@ -1,0 +1,21 @@
+
+version: 2
+
+exposures:
+  - name: satellite_telemetry_dashboard
+    label: Satellite Telemetry Dashboard
+    type: dashboard
+    maturity: high
+
+    description: >
+      Analytics dashboard for monitoring satellite telemetry,
+      operational status, battery levels, temperature,
+      and satellite performance.
+
+    owner:
+      name: dbt user
+
+    depends_on:
+      - ref('fct_satellite_telemetry')
+      - ref('dim_satellite')
+      - ref('dim_date')

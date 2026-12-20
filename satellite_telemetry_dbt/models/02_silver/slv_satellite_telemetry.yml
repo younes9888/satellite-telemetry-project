@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: slv_satellite_telemetry
+    description: >
+      Silver layer containing deduplicated and standardized
+      satellite telemetry data with data quality indicators.
+
+    columns:
+      - name: telemetry_id
+        description: "Unique telemetry record identifier."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: satellite_id
+        description: "Satellite identifier."
+        data_tests:
+          - not_null
+
+      - name: telemetry_timestamp
+        description: "Telemetry measurement timestamp."
+        data_tests:
+          - not_null
+
+      - name: satellite_status
+        description: "Normalized satellite operational status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - NOMINAL
+                  - WARNING
+                  - CRITICAL
+                  - UNKNOWN
+
+      - name: is_valid_measurement
+        description: "Indicates whether the telemetry measurements pass validation."
+        data_tests:
+          - not_null
+
+
+      - name: battery_percentage
+        description: "Satellite battery charge percentage."
+        data_tests:
+          - is_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: cpu_usage
+        description: "Satellite CPU utilization percentage."
+        data_tests:
+          - is_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: memory_usage
+        description: "Satellite memory utilization percentage."
+        data_tests:
+          - is_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: battery_voltage
+        description: "Satellite battery voltage."
+        data_tests:
+          - is_between:
+              arguments:
+                min_value: 0
+
+      - name: solar_panel_voltage
+        description: "Solar panel voltage."
+        data_tests:
+          - is_between:
+              arguments:
+                min_value: 0

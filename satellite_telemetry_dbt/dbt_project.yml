@@ -1,0 +1,38 @@
+
+name: satellite_telemetry_dbt
+version: '1.0.0'
+config-version: 2
+
+profile: satellite_telemetry_dbt
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  satellite_telemetry_dbt:
+    +schema: raw
+
+quoting:
+  database: false
+  schema: true
+  identifier: false
+
+models:
+  satellite_telemetry_dbt:
+    01_bronze:
+      +schema: "01_BRONZE"
+      +materialized: view
+    02_silver:
+      +schema: "02_SILVER"
+      +materialized: table
+    03_gold:
+      +schema: "03_GOLD"
+      +materialized: table

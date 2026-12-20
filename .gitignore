@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+profiles.yml
+*.pem
+*.key
+
+# dbt
+satellite_telemetry_dbt/target/
+satellite_telemetry_dbt/logs/
+satellite_telemetry_dbt/dbt_packages/
+
+# Python cache
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Quarantined data
+quarantine/

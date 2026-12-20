@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: satellite_raw
+    database: SATELLITE_DB
+    schema: RAW
+    description: "Raw satellite telemetry data ingested from AWS S3 into Snowflake."
+
+    tables:
+      - name: satellite_telemetry
+        identifier: SATELLITE_TELEMETRY_RAW
+        description: "Raw telemetry records collected from three satellites."
+
+        config:
+          loaded_at_field: INGESTION_TIMESTAMP
+
+          freshness:
+            warn_after:
+              count: 30
+              period: minute
+
+            error_after:
+              count: 60
+              period: minute
+
+        columns:
+          - name: TELEMETRY_ID
+            description: "Unique identifier of each telemetry record."
+
+          - name: SATELLITE_ID
+            description: "Identifier of the satellite."
+
+          - name: TELEMETRY_TIMESTAMP
+            description: "Timestamp of the telemetry measurement."
+
+          - name: SOURCE_FILE
+            description: "Original S3 source file."
+
+          - name: INGESTION_TIMESTAMP
+            description: "Timestamp when the record was loaded into Snowflake."

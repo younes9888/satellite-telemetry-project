@@ -1,0 +1,169 @@
+version: 2
+
+unit_tests:
+  - name: test_silver_deduplication
+    description: >
+      Verify that Silver keeps only the latest ingested
+      record when duplicate telemetry IDs exist.
+
+    model: slv_satellite_telemetry
+
+    given:
+      - input: ref('brz_satellite_telemetry')
+        rows:
+          - telemetry_id: T001
+            satellite_id: SAT-001
+            satellite_type: Earth Observation
+            telemetry_timestamp: "2026-12-18 10:00:00 +00:00"
+            battery_voltage: 12.5
+            battery_percentage: 95.0
+            solar_panel_voltage: 18.5
+            temperature: 22.0
+            cpu_usage: 35.0
+            memory_usage: 60.0
+            signal_strength: 90.0
+            altitude_km: 550.0
+            velocity_km_s: 7.5
+            attitude_roll: 0.1
+            attitude_pitch: 0.2
+            attitude_yaw: 0.3
+            raw_status: NOMINAL
+            source_file: telemetry_001.csv
+            ingestion_timestamp: "2026-12-18 10:05:00 +00:00"
+
+          - telemetry_id: T001
+            satellite_id: SAT-001
+            satellite_type: Earth Observation
+            telemetry_timestamp: "2026-12-18 10:00:00 +00:00"
+            battery_voltage: 12.8
+            battery_percentage: 97.0
+            solar_panel_voltage: 19.0
+            temperature: 23.0
+            cpu_usage: 40.0
+            memory_usage: 65.0
+            signal_strength: 92.0
+            altitude_km: 550.0
+            velocity_km_s: 7.5
+            attitude_roll: 0.1
+            attitude_pitch: 0.2
+            attitude_yaw: 0.3
+            raw_status: WARNING
+            source_file: telemetry_002.csv
+            ingestion_timestamp: "2026-12-18 10:10:00 +00:00"
+
+    expect:
+      rows:
+        - telemetry_id: T001
+          satellite_id: SAT-001
+          satellite_type: Earth Observation
+          telemetry_timestamp: "2026-12-18 10:00:00 +00:00"
+          battery_voltage: 12.8
+          battery_percentage: 97.0
+          solar_panel_voltage: 19.0
+          temperature: 23.0
+          cpu_usage: 40.0
+          memory_usage: 65.0
+          signal_strength: 92.0
+          altitude_km: 550.0
+          velocity_km_s: 7.5
+          attitude_roll: 0.1
+          attitude_pitch: 0.2
+          attitude_yaw: 0.3
+          satellite_status: WARNING
+          source_file: telemetry_002.csv
+          ingestion_timestamp: "2026-12-18 10:10:00 +00:00"
+          is_valid_measurement: true
+
+  - name: test_silver_quality_classification
+    description: >
+      Verify that invalid measurements are flagged
+      and unknown satellite statuses are normalized.
+
+    model: slv_satellite_telemetry
+
+    given:
+      - input: ref('brz_satellite_telemetry')
+        rows:
+          - telemetry_id: T002
+            satellite_id: SAT-001
+            satellite_type: Earth Observation
+            telemetry_timestamp: "2026-12-18 11:00:00 +00:00"
+            battery_voltage: 12.5
+            battery_percentage: 95.0
+            solar_panel_voltage: 18.5
+            temperature: 22.0
+            cpu_usage: 120.0
+            memory_usage: 60.0
+            signal_strength: 90.0
+            altitude_km: 550.0
+            velocity_km_s: 7.5
+            attitude_roll: 0.1
+            attitude_pitch: 0.2
+            attitude_yaw: 0.3
+            raw_status: CRITICAL
+            source_file: telemetry_003.csv
+            ingestion_timestamp: "2026-12-18 11:05:00 +00:00"
+
+          - telemetry_id: T003
+            satellite_id: SAT-002
+            satellite_type: Communication
+            telemetry_timestamp: "2026-12-18 11:10:00 +00:00"
+            battery_voltage: 12.5
+            battery_percentage: 95.0
+            solar_panel_voltage: 18.5
+            temperature: 22.0
+            cpu_usage: 35.0
+            memory_usage: 60.0
+            signal_strength: 90.0
+            altitude_km: 600.0
+            velocity_km_s: 7.5
+            attitude_roll: 0.1
+            attitude_pitch: 0.2
+            attitude_yaw: 0.3
+            raw_status: MAINTENANCE
+            source_file: telemetry_004.csv
+            ingestion_timestamp: "2026-12-18 11:15:00 +00:00"
+
+    expect:
+      rows:
+        - telemetry_id: T002
+          satellite_id: SAT-001
+          satellite_type: Earth Observation
+          telemetry_timestamp: "2026-12-18 11:00:00 +00:00"
+          battery_voltage: 12.5
+          battery_percentage: 95.0
+          solar_panel_voltage: 18.5
+          temperature: 22.0
+          cpu_usage: 120.0
+          memory_usage: 60.0
+          signal_strength: 90.0
+          altitude_km: 550.0
+          velocity_km_s: 7.5
+          attitude_roll: 0.1
+          attitude_pitch: 0.2
+          attitude_yaw: 0.3
+          satellite_status: CRITICAL
+          source_file: telemetry_003.csv
+          ingestion_timestamp: "2026-12-18 11:05:00 +00:00"
+          is_valid_measurement: false
+
+        - telemetry_id: T003
+          satellite_id: SAT-002
+          satellite_type: Communication
+          telemetry_timestamp: "2026-12-18 11:10:00 +00:00"
+          battery_voltage: 12.5
+          battery_percentage: 95.0
+          solar_panel_voltage: 18.5
+          temperature: 22.0
+          cpu_usage: 35.0
+          memory_usage: 60.0
+          signal_strength: 90.0
+          altitude_km: 600.0
+          velocity_km_s: 7.5
+          attitude_roll: 0.1
+          attitude_pitch: 0.2
+          attitude_yaw: 0.3
+          satellite_status: UNKNOWN
+          source_file: telemetry_004.csv
+          ingestion_timestamp: "2026-12-18 11:15:00 +00:00"
+          is_valid_measurement: true
