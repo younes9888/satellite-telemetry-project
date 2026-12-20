@@ -46,8 +46,14 @@ jobs:
                 threads: 1
           EOF
 
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
       - name: Validate Python syntax
         run: python -m py_compile data-generator.py
+
+      - name: Run Python tests
+        run: python -m pytest tests/ -v
 
       - name: Install dbt packages
         working-directory: satellite_telemetry_dbt
